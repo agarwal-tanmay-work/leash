@@ -112,3 +112,21 @@ describe("audit chain", () => {
     expect(await verifyChain(chain)).toBe(1);
   });
 });
+
+describe("request validation", () => {
+  it("rejects malformed actions with a clear message", async () => {
+    const { parseAction } = await import("./context");
+    expect(parseAction({ tool: "", args: {} })).toMatch(/tool/);
+    expect(parseAction({ tool: "x", args: [] })).toMatch(/args/);
+    expect(parseAction({ tool: "x", args: {} })).toEqual({ tool: "x", args: {}, costPaise: undefined });
+  });
+
+  it("caps history and compiles policyText", async () => {
+    const { parseContext, LIMITS } = await import("./context");
+    const history = Array.from({ length: 500 }, () => ({ tool: "t", args: {} }));
+    const c = parseContext({ history, policyText: "Refunds over ₹2,000 need approval" });
+    if (typeof c === "string") throw new Error(c);
+    expect(c.history).toHaveLength(LIMITS.maxHistory);
+    expect(c.policy.rules).toHaveLength(1);
+  });
+});

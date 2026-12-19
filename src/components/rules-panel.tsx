@@ -1,5 +1,6 @@
 import { describeRule } from "@/lib/leash/policy";
 import type { Policy } from "@/lib/leash/types";
+import { Playground } from "./playground";
 
 interface Props {
   text: string;
@@ -50,6 +51,8 @@ export function RulesPanel({ text, policy, onChange }: Props) {
           ))}
         </ul>
       </section>
+
+      <Playground policy={policy} />
 
       <section className="rounded-3xl bg-ink p-6 text-white">
         <h2 className="text-lg font-semibold">Add it to any agent</h2>

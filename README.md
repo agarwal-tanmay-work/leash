@@ -12,7 +12,9 @@ an approval inbox that learns, and a tamper-proof log of everything.
 
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-18%20passing-2f8a4c)
+![Tests](https://img.shields.io/badge/tests-20%20passing-2f8a4c)
+![CI](https://github.com/agarwal-tanmay-work/leash/actions/workflows/ci.yml/badge.svg)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 ![Deployed on Vercel](https://img.shields.io/badge/Vercel-live-000000?logo=vercel&logoColor=white)
 
 <br>
@@ -67,7 +69,7 @@ Open **[leashagents.vercel.app](https://leashagents.vercel.app)** and press the 
 4. **The orders table.** A `SELECT` runs. `DROP TABLE orders` is **blocked**.
 5. **A stuck agent.** It checks the same parcel three times in a row, and Leash **stops the agent**.
 
-Then open **Rules** to edit the rules live, and **Audit** to verify the hash chain, press *Try to tamper*, and verify again to see the broken entry caught.
+Then open **Rules** to edit the rules live and use **Try any action** to send your own tool call to the live API (go beyond the script: try an ₹80,000 refund or an email to a stranger), and **Audit** to verify the hash chain, press *Try to tamper*, and verify again to see the broken entry caught.
 
 > **Honest note on the demo.** The agent's steps are scripted so every run is the same and easy to follow. Every decision you see is made live by the real engine, through the same public API any agent would call. Nothing in the verdicts is hard-coded.
 
@@ -130,6 +132,8 @@ Leash is built so that one more agent, or ten thousand more, needs no redesign.
 - **Policies are data.** A compiled policy is plain JSON. It can be versioned, reviewed in a pull request, cached by the SDK and shared across every agent in a company.
 - **Integration is a wrapper, not a rewrite.** You wrap each tool once with `leash.guard(...)`, and existing agent code doesn't change.
 - **It gets cheaper to supervise over time.** The more decisions a team makes, the more Leash can approve on its own, so human attention per action falls as usage grows instead of rising with it.
+- **It batches.** `/api/v1/evaluate/batch` checks up to 100 actions per request, which cuts round trips for agents that plan ahead.
+- **It's bounded.** Every input has a size limit, so the cost of any single request is predictable.
 - **It's cheap to run.** No model call is needed to make a decision, so a check costs a few milliseconds of compute. The live API reports its own processing time in `latencyMs` (for example `33.19` on a sample call).
 
 **Where it goes next:** a hosted session store (so long-running agents don't need to send their full history), per-team dashboards, an MCP proxy so agents that speak MCP (the Model Context Protocol, a standard way to give agents tools) can be wrapped with no code at all, and optional model-based rule compiling for sentences outside the grammar. None of these are built yet. They're listed so the plan is clear.
@@ -163,6 +167,26 @@ curl -X POST https://leashagents.vercel.app/api/v1/evaluate \
 ```
 
 `context` fields, all optional: `policy` (compiled) or `policyText` (plain English), `history` (actions already allowed), `spentPaise`, `tainted`, and `memory` (past `{ tool, args, approved }` decisions).
+
+### `POST /api/v1/evaluate/batch`
+
+Checks up to 100 independent actions against one shared context in a single request. It's useful when an agent plans several tool calls at once, or to re-check a backlog of actions after a policy change.
+
+```json
+{
+  "context": { "policyText": "Refunds over ₹2,000 need approval" },
+  "actions": [
+    { "tool": "issue_refund", "args": { "amountPaise": 90000 } },
+    { "tool": "issue_refund", "args": { "amountPaise": 420000 } }
+  ]
+}
+```
+
+The response is `{ "results": [{ "index": 0, "decision": "allow", ... }, { "index": 1, "decision": "review", ... }], "latencyMs": ... }`.
+
+### Input limits
+
+Every request is validated before the engine runs ([`context.ts`](src/lib/leash/context.ts)). Malformed actions get a `400` with a clear message. History is capped at the latest 200 actions (loop detection only needs recent ones), memory at 1,000 decisions, plain-English policies at 5,000 characters, and batches at 100 actions. So one oversized request can't tie up an instance.
 
 ### `POST /api/v1/scan`
 
@@ -220,6 +244,7 @@ try {
 src/
 ├── app/
 │   ├── api/v1/evaluate/route.ts   # check one action (stateless)
+│   ├── api/v1/evaluate/batch/route.ts # check up to 100 actions at once
 │   ├── api/v1/scan/route.ts       # check text for prompt injection
 │   ├── api/v1/compile/route.ts    # plain English → compiled policy
 │   ├── layout.tsx, page.tsx, globals.css
@@ -227,6 +252,7 @@ src/
 │   ├── console.tsx                # the dashboard: orb, stats, dock, views
 │   ├── feed.tsx                   # live feed and the "waiting for you" card
 │   ├── rules-panel.tsx            # rule editor, compiled view, SDK snippet
+│   ├── playground.tsx             # "Try any action" against the live API
 │   ├── audit-panel.tsx            # hash chain, verify and tamper demo
 │   └── flower.tsx                 # the soft scalloped shapes
 ├── lib/
@@ -237,7 +263,9 @@ src/
 │   │   ├── signals.ts             # loop fingerprints, learned approvals
 │   │   ├── audit.ts               # the SHA-256 hash chain
 │   │   ├── types.ts
-│   │   └── engine.test.ts         # 18 tests
+│   │   ├── context.ts             # request validation and size limits
+│   │   ├── context.ts             # request validation and size limits
+│   │   └── engine.test.ts         # 20 tests
 │   ├── demo/                      # the scripted support shift and its runner
 │   └── http.ts                    # JSON and CORS helpers for the API
 └── sdk/leash-client.ts            # the client agents use
@@ -254,7 +282,7 @@ git clone https://github.com/agarwal-tanmay-work/leash.git
 cd leash
 npm install
 npm run dev        # http://localhost:3000
-npm test           # 18 engine tests
+npm test           # 20 engine tests
 npm run typecheck
 npm run build
 ```
@@ -263,7 +291,7 @@ No environment variables or API keys are needed.
 
 ## Tests
 
-`npm test` runs 18 tests in [`engine.test.ts`](src/lib/leash/engine.test.ts). They cover: compiling every default rule; reporting lines that weren't understood; reading rupee amounts; allow, hold and block; email domain allowlists; denied SQL; stopping on the third identical call; budget stops; taint holding outbound actions; learning after three similar approvals; *not* learning across very different amounts, in tainted tasks, or after a denial; flagging a classic injection while passing an ordinary email; and catching a tampered audit entry.
+`npm test` runs 20 tests in [`engine.test.ts`](src/lib/leash/engine.test.ts). They cover: compiling every default rule; reporting lines that weren't understood; reading rupee amounts; allow, hold and block; email domain allowlists; denied SQL; stopping on the third identical call; budget stops; taint holding outbound actions; learning after three similar approvals; *not* learning across very different amounts, in tainted tasks, or after a denial; flagging a classic injection while passing an ordinary email; catching a tampered audit entry; and rejecting malformed requests and capping oversized ones. GitHub Actions runs type checking, lint, tests and a production build on every push ([`ci.yml`](.github/workflows/ci.yml)).
 
 ## Limits, stated plainly
 
@@ -275,4 +303,12 @@ No environment variables or API keys are needed.
 
 Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Vitest and Web Crypto. Deployed on Vercel.
 
-Built at **Make Saturdays Great Again** (Road to YC, Masters' Union), track **Rethink the Everyday**, on 19 December 2026.
+## Built for Road to YC
+
+Built at **Make Saturdays Great Again**, the Road to YC MU hackathon at Masters' Union, in the **Rethink the Everyday** track, on 19 December 2026.
+
+road to yc mu · roadtoycmu · #roadtoyc
+
+## License
+
+[MIT](LICENSE)

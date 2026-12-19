@@ -1,5 +1,6 @@
 import { badRequest, json, preflight, readJson } from "@/lib/http";
-import { compilePolicy, evaluate, type AgentAction, type SessionContext } from "@/lib/leash";
+import { evaluate } from "@/lib/leash";
+import { parseAction, parseContext } from "@/lib/leash/context";
 
 /**
  * POST /api/v1/evaluate
@@ -13,20 +14,10 @@ export async function POST(req: Request) {
   const body = await readJson(req);
   if (!body) return badRequest("Body must be JSON.");
 
-  const action = body.action as AgentAction | undefined;
-  if (!action || typeof action.tool !== "string" || typeof action.args !== "object" || action.args === null) {
-    return badRequest("`action` needs a `tool` string and an `args` object.");
-  }
-
-  const raw = (body.context ?? {}) as Partial<SessionContext> & { policyText?: string };
-  const policy = raw.policy ?? compilePolicy(typeof raw.policyText === "string" ? raw.policyText : "");
-  const context: SessionContext = {
-    policy,
-    history: Array.isArray(raw.history) ? raw.history : [],
-    spentPaise: typeof raw.spentPaise === "number" ? raw.spentPaise : 0,
-    tainted: raw.tainted === true,
-    memory: Array.isArray(raw.memory) ? raw.memory : [],
-  };
+  const action = parseAction(body.action);
+  if (typeof action === "string") return badRequest(action);
+  const context = parseContext(body.context);
+  if (typeof context === "string") return badRequest(context);
 
   const verdict = evaluate(action, context);
   return json({ ...verdict, latencyMs: Number((performance.now() - started).toFixed(3)) });
