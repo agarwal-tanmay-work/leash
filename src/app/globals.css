@@ -1,26 +1,53 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, monospace;
+  --color-ink: #16152b;
+  --color-muted: #6b6a80;
+  --color-paper: #f3f3f6;
+  --color-allow: #2f8a4c;
+  --color-allow-soft: #e6f4ea;
+  --color-review: #b7791f;
+  --color-review-soft: #fdf1dc;
+  --color-block: #cf3f35;
+  --color-block-soft: #fde8e6;
+  --color-flag: #6a5ae0;
+  --color-flag-soft: #ecebff;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes drift {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.drift { animation: drift 90s linear infinite; }
+.drift-slow { animation: drift 140s linear infinite reverse; }
+.orb-spin { animation: drift 40s linear infinite; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.rise { animation: rise 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+.breathe { animation: breathe 3.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .drift, .drift-slow, .orb-spin, .breathe, .rise { animation: none; }
 }
