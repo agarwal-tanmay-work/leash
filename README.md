@@ -69,7 +69,7 @@ Open **[leashagents.vercel.app](https://leashagents.vercel.app)** and press the 
 4. **The orders table.** A `SELECT` runs. `DROP TABLE orders` is **blocked**.
 5. **A stuck agent.** It checks the same parcel three times in a row, and Leash **stops the agent**.
 
-Then open **Rules** to edit the rules live and use **Try any action** to send your own tool call to the live API (go beyond the script: try an ₹80,000 refund or an email to a stranger), and **Audit** to verify the hash chain, press *Try to tamper*, and verify again to see the broken entry caught.
+Then try it beyond the script. Open **Rules** to edit the rules live. Use **Try any action** to send your own tool call to the live API (an ₹80,000 refund, or an email to a stranger). Use **Attack it yourself** to paste any email or web page and see whether Leash flags it as a prompt injection. Finally, open **Audit**, verify the hash chain, press *Try to tamper*, and verify again to see the changed entry caught.
 
 > **Honest note on the demo.** The agent's steps are scripted so every run is the same and easy to follow. Every decision you see is made live by the real engine, through the same public API any agent would call. Nothing in the verdicts is hard-coded.
 
@@ -253,6 +253,7 @@ src/
 │   ├── feed.tsx                   # live feed and the "waiting for you" card
 │   ├── rules-panel.tsx            # rule editor, compiled view, SDK snippet
 │   ├── playground.tsx             # "Try any action" against the live API
+│   ├── scan-box.tsx               # "Attack it yourself": paste text, check for injection
 │   ├── audit-panel.tsx            # hash chain, verify and tamper demo
 │   └── flower.tsx                 # the soft scalloped shapes
 ├── lib/
