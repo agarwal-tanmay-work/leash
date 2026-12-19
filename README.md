@@ -8,12 +8,18 @@ Leash checks every action an AI agent takes **before it runs**.<br>
 Rules in plain English, prompt-injection defence, runaway-loop stops,<br>
 an approval inbox that learns, and a tamper-proof log of everything.
 
-[**Live demo**](https://leashagents.vercel.app) · [How it works](#how-it-works) · [API](#api) · [Run it locally](#run-it-locally)
+[**Live demo**](https://leashagents.vercel.app) · [**Demo video**](https://leashagents.vercel.app/demo.mp4) · [How it works](#how-it-works) · [API](#api) · [Run it locally](#run-it-locally)
 
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-18%20passing-2f8a4c)
 ![Deployed on Vercel](https://img.shields.io/badge/Vercel-live-000000?logo=vercel&logoColor=white)
+
+<br>
+
+<a href="https://leashagents.vercel.app/demo.mp4"><img src="public/demo-thumbnail.png" alt="Watch the 73-second Leash demo" width="720"></a>
+
+<sub>73-second demo. Click to watch.</sub>
 
 </div>
 
