@@ -307,7 +307,7 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Vitest and Web Cr
 
 Built at **Make Saturdays Great Again**, the Road to YC MU hackathon at Masters' Union, in the **Rethink the Everyday** track, on 19 December 2026.
 
-road to yc mu · roadtoycmu · #roadtoyc
+road to yc mu · roadtoycmu · #roadtoycmu
 
 ## License
 
